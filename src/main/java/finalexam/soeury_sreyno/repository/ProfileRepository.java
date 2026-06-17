@@ -5,30 +5,25 @@ import finalexam.soeury_sreyno.model.ProfileType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface ProfileRepository extends JpaRepository<Profile, Long> {
-
-    Optional<Profile> findByEmail(String email);
-
-    boolean existsByEmail(String email);
-
+@Repository
+public interface ProfileRepository extends JpaRepository<Profile, UUID> {
     Optional<Profile> findByRegistrationNumber(String registrationNumber);
-
-    Optional<Profile> findByUuid(String uuid);
-
+    Optional<Profile> findByEmail(String email);
     List<Profile> findByType(ProfileType type);
-
-    List<Profile> findByFullNameContainingIgnoreCase(String name);
-
-    List<Profile> findByDepartmentContainingIgnoreCase(String department);
-
-    /**
-     * Find the last (highest) registration number with a given prefix.
-     * Used by {@code RegistrationNumberGenerator} for sequential numbering.
-     */
-    @Query("SELECT p.registrationNumber FROM Profile p WHERE p.registrationNumber LIKE :prefix% ORDER BY p.registrationNumber DESC")
-    Optional<String> findTopByRegistrationNumberStartingWith(@Param("prefix") String prefix);
+    List<Profile> findByDepartment(String department);
+    
+    @Query("SELECT p FROM Profile p WHERE LOWER(p.fullName) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
+    List<Profile> searchProfiles(@Param("searchTerm") String searchTerm);
+    
+    boolean existsByEmail(String email);
+    boolean existsByRegistrationNumber(String registrationNumber);
+    
+    @Query("SELECT COUNT(p) FROM Profile p WHERE p.type = :type")
+    long countByType(@Param("type") ProfileType type);
 }

@@ -2,56 +2,82 @@ package finalexam.soeury_sreyno.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-/**
- * A reusable ID-card theme. Colours drive both the live HTML preview and the
- * iText PDF rendering so the two stay visually consistent.
- */
 @Entity
 @Table(name = "templates")
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class Template {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(nullable = false, unique = true, length = 60)
-    private String code;
-
-    @Column(nullable = false, length = 80)
+    
+    @Column(nullable = false, unique = true)
     private String name;
-
-    /** Organisation / institution name printed on the card header. */
-    @Column(length = 120)
-    private String organizationName;
-
-    /** Layout key: VERTICAL or HORIZONTAL. */
-    @Column(nullable = false, length = 20)
-    @Builder.Default
-    private String layout = "VERTICAL";
-
-    /** Primary brand colour as hex, e.g. #1d4ed8. */
-    @Column(nullable = false, length = 7)
-    @Builder.Default
-    private String primaryColor = "#1d4ed8";
-
-    @Column(nullable = false, length = 7)
-    @Builder.Default
-    private String secondaryColor = "#e0e7ff";
-
-    @Column(nullable = false, length = 7)
-    @Builder.Default
-    private String textColor = "#111827";
-
-    @Column(length = 255)
-    private String tagline;
+    
+    @Column(columnDefinition = "TEXT")
+    private String description;
+    
+    @Column(columnDefinition = "TEXT")
+    private String htmlContent;
+    
+    @Column(columnDefinition = "TEXT")
+    private String cssContent;
+    
+    private Boolean isDefault = false;
+    
+    private String backgroundColor;
+    private String textColor;
+    private String accentColor;
+    public Object getCode() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getCode'");
+    }
+    public void setCode(Object code) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setCode'");
+    }
+    public Object getOrganizationName() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getOrganizationName'");
+    }
+    public void setOrganizationName(Object organizationName) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setOrganizationName'");
+    }
+    public Object getLayout() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getLayout'");
+    }
+    public void setLayout(Object layout) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setLayout'");
+    }
+    public Object getSecondaryColor() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getSecondaryColor'");
+    }
+    public Object getPrimaryColor() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getPrimaryColor'");
+    }
+    public void setPrimaryColor(Object primaryColor) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setPrimaryColor'");
+    }
+    public void setSecondaryColor(Object secondaryColor) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setSecondaryColor'");
+    }
+    public Object getTagline() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getTagline'");
+    }
+    public void setTagline(Object tagline) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setTagline'");
+    }
 }

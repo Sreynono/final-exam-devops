@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>ID Card Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .header {
+            background: white;
+            padding: 20px 0;
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a237e;
+            margin: 0;
+        }
+        .header h1 i {
+            color: #0d47a1;
+        }
+        .header .subtitle {
+            color: #6c757d;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .btn-new-profile {
+            background: #0d6efd;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-new-profile:hover {
+            background: #0b5ed7;
+            color: white;
+        }
+        .btn-batch-export {
+            background: #198754;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-batch-export:hover {
+            background: #157347;
+            color: white;
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            background: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #dee2e6;
+            padding: 15px 12px;
+        }
+        .table tbody td {
+            padding: 15px 12px;
+            vertical-align: middle;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f3f5;
+        }
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        .badge-student {
+            background: #0d6efd;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-employee {
+            background: #198754;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-user {
+            background: #6c757d;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-template {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .action-btn {
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+            margin: 0 2px;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .action-btn-card {
+            background: #0dcaf0;
+            color: white;
+        }
+        .action-btn-card:hover {
+            background: #0bb5d6;
+            color: white;
+        }
+        .action-btn-edit {
+            background: #ffc107;
+            color: #212529;
+        }
+        .action-btn-edit:hover {
+            background: #e6ae00;
+            color: #212529;
+        }
+        .action-btn-pdf {
+            background: #dc3545;
+            color: white;
+        }
+        .action-btn-pdf:hover {
+            background: #c82333;
+            color: white;
+        }
+        .action-btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        .action-btn-delete:hover {
+            background: #c82333;
+            color: white;
+        }
+        .search-box {
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 8px 15px;
+            width: 300px;
+            font-size: 14px;
+        }
+        .search-box:focus {
+            outline: none;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+        .profile-name {
+            font-weight: 600;
+            color: #212529;
+        }
+        .profile-title {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        .reg-number {
+            font-weight: 600;
+            color: #212529;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1><i class="bi bi-id-card"></i> ID Card Generator</h1>
+                    <div class="subtitle">Manage all student and employee profiles</div>
+                </div>
+                <div class="col-md-6 header-actions">
+                    <a href="/profiles/new" class="btn-new-profile">
+                        <i class="bi bi-plus-circle"></i> New Profile
+                    </a>
+                    <a href="#" class="btn-batch-export">
+                        <i class="bi bi-file-earmark-zip"></i> Batch Export
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Search and Total -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <form action="/profiles/search" method="get" class="d-flex align-items-center gap-2">
+                    <input type="text" name="q" class="search-box" 
+                           placeholder="Search by name, ID, or department..." 
+                           th:value="${searchTerm}">
+                    <button type="submit" class="btn btn-outline-secondary" style="border-radius: 6px;">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                    <a th:if="${searchTerm}" href="/profiles" class="btn btn-outline-secondary" style="border-radius: 6px;">
+                        <i class="bi bi-x-circle"></i> Clear
+                    </a>
+                </form>
+            </div>
+            <div class="col-md-6 text-end">
+                <span class="text-muted" style="font-size: 14px;">
+                    <i class="bi bi-people"></i> Total: <strong th:text="${profiles.size()}">0</strong> profiles
+                </span>
+            </div>
+        </div>
+
+        <!-- Profiles Table -->
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>REG.NO.</th>
+                        <th>NAME</th>
+                        <th>TYPE</th>
+                        <th>DEPARTMENT</th>
+                        <th>TEMPLATE</th>
+                        <th class="text-center">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="profile : ${profiles}">
+                        <td>
+                            <span class="reg-number" th:text="${profile.registrationNumber}">2026-ENG-001</span>
+                        </td>
+                        <td>
+                            <div class="profile-name" th:text="${profile.fullName}">Soeury Sreyno</div>
+                            <div class="profile-title" th:text="${profile.title}">Computer Science</div>
+                        </td>
+                        <td>
+                            <span class="badge" 
+                                  th:classappend="${profile.type.name() == 'STUDENT' ? 'badge-student' : 
+                                                  profile.type.name() == 'EMPLOYEE' ? 'badge-employee' : 
+                                                  'badge-user'}"
+                                  th:text="${profile.type}">STUDENT</span>
+                        </td>
+                        <td th:text="${profile.department}">Information and Communication Engineering</td>
+                        <td>
+                            <span class="badge-template" th:text="${profile.template?.name ?: 'Classic Blue'}">
+                                Classic Blue
+                            </span>
+                        </td>
+                        <td class="text-center" style="white-space: nowrap;">
+                            <!-- Card Button -->
+                            <a th:href="@{/profiles/{id}(id=${profile.id})}" 
+                               class="btn action-btn action-btn-card">
+                                <i class="bi bi-id-card"></i> Card
+                            </a>
+                            <!-- Edit Button -->
+                            <a th:href="@{/profiles/{id}/edit(id=${profile.id})}" 
+                               class="btn action-btn action-btn-edit">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <!-- PDF Button -->
+                            <a th:href="@{/profiles/{id}/pdf(id=${profile.id})}" 
+                               class="btn action-btn action-btn-pdf">
+                                <i class="bi bi-file-pdf"></i> PDF
+                            </a>
+                            <!-- Delete Button -->
+                            <form th:action="@{/profiles/{id}/delete(id=${profile.id})}" 
+                                  method="post" style="display:inline">
+                                <button type="submit" class="btn action-btn action-btn-delete" 
+                                        onclick="return confirm('Delete this profile?')">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${profiles.isEmpty()}">
+                        <td colspan="6" class="text-center py-4">
+                            <i class="bi bi-inbox" style="font-size: 48px; color: #dee2e6;"></i>
+                            <p class="text-muted mt-2">No profiles found</p>
+                            <a href="/profiles/new" class="btn btn-new-profile">
+                                <i class="bi bi-plus-circle"></i> Create your first profile
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

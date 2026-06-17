@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>ID Card Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .header {
+            background: white;
+            padding: 20px 0;
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a237e;
+            margin: 0;
+        }
+        .header h1 i {
+            color: #0d47a1;
+        }
+        .id-card {
+            background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 420px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        .id-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .id-card .card-content {
+            position: relative;
+            z-index: 1;
+        }
+        .id-card .university-name {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+        .id-card .university-motto {
+            font-size: 11px;
+            opacity: 0.8;
+            letter-spacing: 0.5px;
+        }
+        .id-card .id-type {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 8px 0;
+            letter-spacing: 1px;
+        }
+        .id-card .card-body {
+            background: white;
+            border-radius: 10px;
+            padding: 18px;
+            color: #212529;
+            margin-top: 10px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            text-align: left;
+        }
+        .id-card .photo-container {
+            flex-shrink: 0;
+        }
+        .id-card .photo-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(26, 35, 126, 0.2);
+            overflow: hidden;
+        }
+        .id-card .photo-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .id-card .photo-placeholder i {
+            font-size: 48px;
+            color: #adb5bd;
+        }
+        .id-card .card-info {
+            flex: 1;
+        }
+        .id-card .card-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 2px;
+        }
+        .id-card .card-title {
+            font-size: 13px;
+            color: #6c757d;
+            margin-bottom: 8px;
+        }
+        .id-card .card-details {
+            font-size: 12px;
+        }
+        .id-card .card-details .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+        }
+        .id-card .card-details .detail-item .label {
+            color: #6c757d;
+        }
+        .id-card .card-details .detail-item .value {
+            font-weight: 600;
+        }
+        .detail-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .detail-section .detail-row {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f3f5;
+        }
+        .detail-section .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-section .detail-label {
+            width: 140px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 13px;
+        }
+        .detail-section .detail-value {
+            flex: 1;
+            color: #212529;
+            font-size: 13px;
+        }
+        .qr-container {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+        .action-buttons .btn {
+            padding: 8px 25px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1><i class="bi bi-id-card"></i> ID Card</h1>
+                <a href="/profiles" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> All profiles
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <!-- Left - ID Card -->
+            <div class="col-md-6">
+                <div class="id-card">
+                    <div class="card-content text-center">
+                        <div class="university-name">ORDERZONE UNIVERSITY</div>
+                        <div class="university-motto">Knowledge • Integrity • Service</div>
+                        <div class="id-type"><span th:text="${profile.type}">STUDENT</span> ID</div>
+                        
+                        <div class="card-body">
+                            <!-- Photo Section -->
+                            <div class="photo-container">
+                                <div class="photo-placeholder">
+                                    <div th:if="${profile.photoPath}">
+                                        <img th:src="@{'/uploads/photos/' + ${profile.photoPath}}" alt="Photo">
+                                    </div>
+                                    <div th:unless="${profile.photoPath}">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Info Section -->
+                            <div class="card-info">
+                                <div class="card-name" th:text="${profile.fullName}">Sophea Chan</div>
+                                <div class="card-title" th:text="${profile.title}">Computer Science</div>
+                                
+                                <div class="card-details">
+                                    <div class="detail-item">
+                                        <span class="label">ID No.</span>
+                                        <span class="value" th:text="${profile.registrationNumber}">2026-ENG-001</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label">Dept.</span>
+                                        <span class="value" th:text="${profile.department}">Engineering</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label">Blood</span>
+                                        <span class="value" th:text="${profile.bloodGroup}">O+</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label">Valid</span>
+                                        <span class="value" th:text="${#dates.format(profile.expiryDate, 'dd MMM yyyy')}">17 Jun 2030</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons text-center mt-3">
+                    <a th:href="@{/profiles/{id}/pdf(id=${profile.id})}" class="btn btn-success">
+                        <i class="bi bi-file-pdf"></i> Download PDF
+                    </a>
+                    <a th:href="@{/profiles/{id}/edit(id=${profile.id})}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right - Details -->
+            <div class="col-md-6">
+                <div class="detail-section">
+                    <h5 class="mb-3" style="font-weight: 700; color: #212529;">
+                        <i class="bi bi-info-circle text-primary"></i> Details
+                    </h5>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">REGISTRATION</span>
+                        <span class="detail-value" th:text="${profile.registrationNumber}">2026-ENG-001</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">UUID</span>
+                        <span class="detail-value" style="font-size: 12px; font-family: monospace;" th:text="${profile.id}">54036ce7-7e3e-4755-90b9-f14398aeb32f</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">TYPE</span>
+                        <span class="detail-value">
+                            <span class="badge" 
+                                  th:classappend="${profile.type.name() == 'STUDENT' ? 'bg-primary' : 
+                                                  profile.type.name() == 'EMPLOYEE' ? 'bg-success' : 
+                                                  'bg-secondary'}"
+                                  th:text="${profile.type}">STUDENT</span>
+                        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">NAME</span>
+                        <span class="detail-value" th:text="${profile.fullName}">Sophea Chan</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">DEPARTMENT</span>
+                        <span class="detail-value" th:text="${profile.department}">Engineering</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">TITLE</span>
+                        <span class="detail-value" th:text="${profile.title}">Computer Science</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">EMAIL</span>
+                        <span class="detail-value" th:text="${profile.email}">sophea.chan@orderzone.net</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">TEMPLATE</span>
+                        <span class="detail-value" th:text="${profile.template?.name ?: 'Classic Blue'}">Classic Blue</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">BARCODE</span>
+                        <span class="detail-value" th:text="${profile.barcodeType}">CODE_128</span>
+                    </div>
+
+                    <!-- QR Code -->
+                    <div class="mt-3 text-center">
+                        <div th:if="${qrCode}" class="qr-container d-inline-block">
+                            <img th:src="${qrCode}" style="width: 120px; height: 120px;" alt="QR Code">
+                            <p class="text-muted small mt-1 mb-0">Scan to verify</p>
+                        </div>
+                        <div th:if="${qrError}" class="alert alert-warning mt-2" th:text="${qrError}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

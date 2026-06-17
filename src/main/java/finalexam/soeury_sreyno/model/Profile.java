@@ -2,105 +2,87 @@ package finalexam.soeury_sreyno.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+import org.hibernate.annotations.GenericGenerator;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
-@Table(name = "profiles",
-        uniqueConstraints = @UniqueConstraint(name = "uk_profile_reg_number", columnNames = "registration_number"))
-@Getter
-@Setter
+@Table(name = "profiles")
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class Profile {
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    /** Public, stable identifier used in QR codes / verification URLs. */
-    @Column(nullable = false, unique = true, updatable = false, length = 36)
-    private String uuid;
-
-    /** Human-friendly registration number, e.g. 2026-ENG-014. */
-    @Column(name = "registration_number", nullable = false, unique = true, length = 64)
+    @GeneratedValue(generator = "UUID")
+    @GenericGenerator(name = "UUID", strategy = "org.hibernate.id.UUIDGenerator")
+    @Column(updatable = false, nullable = false)
+    private UUID id;
+    
+    @Column(unique = true, nullable = false)
     private String registrationNumber;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 16)
-    private ProfileType type;
-
-    @Column(nullable = false, length = 120)
+    
+    @Column(nullable = false)
     private String fullName;
-
-    @Column(length = 80)
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ProfileType type;
+    
+    @Column(nullable = false)
     private String department;
-
-    /** Job title (employee) or program / class (student). */
-    @Column(length = 120)
+    
     private String title;
-
-    @Column(length = 120)
+    
+    @Column(unique = true)
     private String email;
-
-    @Column(length = 40)
-    private String phone;
-
-    @Column(length = 60)
-    private String bloodGroup;
-
+    
+    private String phoneNumber;
+    
     private LocalDate dateOfBirth;
-
+    
+    private String bloodGroup;
+    
     private LocalDate issueDate;
-
+    
     private LocalDate expiryDate;
-
-    /** Relative file name of the stored photo (under the configured photo dir). */
-    @Column(length = 255)
-    private String photoFileName;
-
-    @Column(length = 60)
-    private String photoContentType;
-
-    /** Selected card template / theme. */
-    @ManyToOne(fetch = FetchType.EAGER)
+    
+    @Enumerated(EnumType.STRING)
+    private BarcodeType barcodeType = BarcodeType.CODE_128;
+    
+    private String photoPath;
+    
+    @ManyToOne
     @JoinColumn(name = "template_id")
     private Template template;
-
-    @Enumerated(EnumType.STRING)
-    @Column(length = 16)
-    @Builder.Default
-    private BarcodeType barcodeType = BarcodeType.CODE_128;
-
-    @Column(nullable = false, updatable = false)
+    
+    private String qrCodeData;
+    
+    private String barcodeData;
+    
+    private Boolean isActive = true;
+    
     private LocalDateTime createdAt;
-
-    @Column(nullable = false)
+    
     private LocalDateTime updatedAt;
-
+    
     @PrePersist
-    void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
-        if (this.issueDate == null) {
-            this.issueDate = LocalDate.now();
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+        if (issueDate == null) {
+            issueDate = LocalDate.now();
+        }
+        if (expiryDate == null) {
+            expiryDate = issueDate.plusYears(4);
         }
     }
-
+    
     @PreUpdate
-    void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    @Transient
-    public boolean hasPhoto() {
-        return photoFileName != null && !photoFileName.isBlank();
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

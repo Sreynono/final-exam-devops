@@ -2,63 +2,82 @@ package finalexam.soeury_sreyno.controller;
 
 import finalexam.soeury_sreyno.model.Template;
 import finalexam.soeury_sreyno.service.TemplateService;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController
+@Controller
 @RequestMapping("/templates")
 public class TemplateController {
 
-    private final TemplateService service;
+    @Autowired
+    private TemplateService service;
 
-    public TemplateController(TemplateService service) {
-        this.service = service;
-    }
-
+    // List all templates
     @GetMapping
-    public List<Template> getAll() {
-        return service.findAll();
+    public String listTemplates(Model model) {
+        List<Template> templates = service.findAll();
+        model.addAttribute("templates", templates);
+        return "templates/list";
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Template> getById(@PathVariable Long id) {
-        return service.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    // Show form to create new template
+    @GetMapping("/new")
+    public String showCreateForm(Model model) {
+        model.addAttribute("template", new Template());
+        return "templates/create";
     }
 
+    // Search templates by name
     @GetMapping("/search")
-    public List<Template> search(@RequestParam(required = false) String name) {
-        if (name != null && !name.isBlank()) {
-            return service.searchByName(name);
-        }
-        return service.findAll();
+    public String searchTemplates(@RequestParam("name") String name, Model model) {
+        List<Template> templates = service.searchByName(name);
+        model.addAttribute("templates", templates);
+        model.addAttribute("searchTerm", name);
+        return "templates/list";
     }
 
+    // Save new template
     @PostMapping
-    public Template create(@Valid @RequestBody Template template) {
-        return service.save(template);
+    public String createTemplate(@Valid @ModelAttribute Template template, 
+                                  BindingResult result, Model model) {
+        if (result.hasErrors()) {
+            return "templates/create";
+        }
+        service.save(template);
+        return "redirect:/templates";
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Template> update(@PathVariable Long id, @Valid @RequestBody Template template) {
-        try {
-            return ResponseEntity.ok(service.update(id, template));
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.notFound().build();
-        }
+    // Show edit form
+    @GetMapping("/{id}/edit")
+    public String showEditForm(@PathVariable Long id, Model model) {
+        Template template = service.findById(id)
+                .orElseThrow(() -> new RuntimeException("Template not found"));
+        model.addAttribute("template", template);
+        return "templates/edit";
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (service.findById(id).isPresent()) {
-            service.delete(id);
-            return ResponseEntity.noContent().build();
+    // Update template
+    @PostMapping("/{id}")
+    public String updateTemplate(@PathVariable Long id, 
+                                  @Valid @ModelAttribute Template template, 
+                                  BindingResult result) {
+        if (result.hasErrors()) {
+            return "templates/edit";
         }
-        return ResponseEntity.notFound().build();
+        service.update(id, template);
+        return "redirect:/templates";
+    }
+
+    // Delete template
+    @PostMapping("/{id}/delete")
+    public String deleteTemplate(@PathVariable Long id) {
+        service.delete(id);
+        return "redirect:/templates";
     }
 }

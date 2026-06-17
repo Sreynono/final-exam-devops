@@ -1,7 +1,6 @@
 package finalexam.soeury_sreyno.service;
 
 import com.google.zxing.BarcodeFormat;
-import com.google.zxing.EncodeHintType;
 import com.google.zxing.WriterException;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
@@ -10,53 +9,48 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Base64;
-import java.util.Hashtable;
+import java.util.UUID;
 
-/**
- * Generates QR codes using the ZXing library.
- */
 @Service
 public class QrCodeService {
-
-    private static final int SIZE = 200;
-
-    /**
-     * Generate a QR code image (PNG) and return it as a base64 data URI
-     * suitable for embedding directly in HTML {@code <img>} tags.
-     *
-     * @param content the data to encode (e.g. a verification URL)
-     * @return data URI string, e.g. {@code data:image/png;base64,...}
-     */
-    public String generateDataUri(String content) {
-        try {
-            byte[] pngBytes = generatePngBytes(content);
-            String base64 = Base64.getEncoder().encodeToString(pngBytes);
-            return "data:image/png;base64," + base64;
-        } catch (Exception e) {
-            return null;
-        }
+    
+    public byte[] generateQRCode(String text, int width, int height) throws WriterException, IOException {
+        QRCodeWriter qrCodeWriter = new QRCodeWriter();
+        BitMatrix bitMatrix = qrCodeWriter.encode(text, BarcodeFormat.QR_CODE, width, height);
+        
+        ByteArrayOutputStream pngOutputStream = new ByteArrayOutputStream();
+        MatrixToImageWriter.writeToStream(bitMatrix, "PNG", pngOutputStream);
+        return pngOutputStream.toByteArray();
+    }
+    
+    public String generateQRCodeBase64(String text, int width, int height) throws WriterException, IOException {
+        byte[] qrCodeBytes = generateQRCode(text, width, height);
+        return "data:image/png;base64," + Base64.getEncoder().encodeToString(qrCodeBytes);
+    }
+    
+    public void saveQRCode(String text, String filePath, int width, int height) throws WriterException, IOException {
+        byte[] qrCodeBytes = generateQRCode(text, width, height);
+        Path path = Paths.get(filePath);
+        Files.createDirectories(path.getParent());
+        Files.write(path, qrCodeBytes);
     }
 
-    /**
-     * Generate a QR code image (PNG) as a raw byte array.
-     */
-    public byte[] generatePngBytes(String content) throws WriterException, IOException {
-        Hashtable<EncodeHintType, Object> hints = new Hashtable<>();
-        hints.put(EncodeHintType.MARGIN, 1);
-
-        BitMatrix bitMatrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, SIZE, SIZE, hints);
-
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        MatrixToImageWriter.writeToStream(bitMatrix, "PNG", baos);
-        return baos.toByteArray();
+    public Object buildVerificationUrl(UUID id) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'buildVerificationUrl'");
     }
 
-    /**
-     * Build a verification URL for the given profile UUID.
-     * In production, replace the base URL with a configurable property.
-     */
-    public String buildVerificationUrl(String profileUuid) {
-        return "http://localhost:8080/profiles/uuid/" + profileUuid;
+    public String generateDataUri(Object verificationUrl) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'generateDataUri'");
+    }
+
+    public byte[] generatePngBytes(Object verificationUrl) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'generatePngBytes'");
     }
 }
